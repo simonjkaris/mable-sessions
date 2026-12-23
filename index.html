@@ -38,7 +38,7 @@ td{padding:9px 12px;border-bottom:1px solid #1e293b;vertical-align:middle}.num{t
   td[data-l]::before{content:attr(data-l);display:block;color:#94a3b8;font-size:11px;text-transform:uppercase;margin-bottom:2px}
 }
 </style></head><body><div class="wrap">
-<div class="head"><div><h1 class="disp" id="page-h1">Bosco &amp; Simon — Sessions &amp; Mable Summary</h1><div class="meta">Updated 23 Dec 2026, 10:19 pm (Melbourne) &middot; 5-Min Mable Billing</div></div><div class="meta" id="rates-meta">WD $65.00 &middot; SAT $80.00 &middot; SUN $95.00 &middot; $0.99/KM</div></div>
+<div class="head"><div><h1 class="disp" id="page-h1">Bosco &amp; Simon — Sessions &amp; Mable Summary</h1><div class="meta">Updated 23 Dec 2026, 10:36 pm (Melbourne) &middot; 5-Min Mable Billing</div></div><div class="meta" id="rates-meta">WD $65.00 &middot; SAT $80.00 &middot; SUN $95.00 &middot; $0.99/KM</div></div>
 
 <div class="tri" id="bosco-tri">
   <section class="comp km" aria-label="Kilometres">
@@ -91,9 +91,9 @@ function renderSessions(b){
   const rt=b.rates||INIT.rates||{},list=Array.isArray(b.sessions)?b.sessions:[],fee=Math.max(0,Math.min(50,Number(rt.mableFeePct??10)));
   let tKm=0,tKmAmt=0,kmCnt=0,tActM=0,tKmM=0,tMabM=0,tLab=0,tMabAmt=0;
   const rows=list.map(s=>{
-    const hr=Number(s.hourlyRate||rt[s.rateType]||rt.weekday||65),netHr=hr*(1-fee/100),actM=Number(s.actualMinutes)||Math.round((Number(s.hours)||0)*60),act5=Math.round(actM/5)*5;
-    const km=Number(s.km)||0,kr=Number(s.kmRate??rt.kmRate??0.99),kmA=Math.round(km*kr*100)/100,autoKm=kmA>0&&netHr>0?Math.max(5,Math.round(((kmA/netHr)*60)/5)*5):0;
-    const mabM=Number(s.mableMinutes)>0?Math.round(Number(s.mableMinutes)/5)*5:(act5+autoKm),kmM=Math.max(0,mabM-act5),lab=Math.round((actM/60)*hr*100)/100,mabA=Math.round((mabM/60)*hr*100)/100;
+    const hr=Number(s.hourlyRate||rt[s.rateType]||rt.weekday||65),netHr=hr*(1-fee/100),actM=Number(s.actualMinutes)||Math.round((Number(s.hours)||0)*60);
+    const km=Number(s.km)||0,kr=Number(s.kmRate??rt.kmRate??0.99),kmA=Math.round(km*kr*100)/100,exactM=actM+(kmA>0&&netHr>0?(kmA/netHr)*60:0);
+    const mabM=Number(s.mableMinutes)>0?Math.round(Number(s.mableMinutes)/5)*5:(exactM>0?Math.max(5,Math.ceil((exactM-1e-6)/5)*5):0),kmM=Math.max(0,mabM-actM),lab=Math.round((actM/60)*hr*100)/100,mabA=Math.round((mabM/60)*hr*100)/100;
     tKm+=km;tKmAmt+=kmA;if(km>0)kmCnt++;tActM+=actM;tKmM+=kmM;tMabM+=mabM;tLab+=lab;tMabAmt+=mabA;
     return '<tr><td class="c-wide">'+fmtDate(s.date)+(s.startTime&&s.endTime?'<div class="sub">'+s.startTime+'–'+s.endTime+'</div>':'')+'</td><td class="c-wide"><div class="bold">'+(s.notes||'Support Session')+'</div><div class="sub">'+(s.rateType||'weekday').toUpperCase()+' · '+aud(hr)+'/HR</div></td><td class="num amber" data-l="1 · Kilometres">'+(km>0?km.toFixed(1)+' km<div class="sub">'+aud(kmA)+'</div>':'0.0 km')+'</td><td class="num cyan" data-l="2 · Actual Hours">'+hm(actM)+'<div class="sub">'+aud(lab)+'</div></td><td class="num green bold" data-l="3 · Mable Hours">'+hm(mabM)+(kmM>0?'<div class="sub">'+hm(kmM,false,true)+' for km</div>':'<div class="sub">No km add-on</div>')+'</td><td class="num bold c-wide" data-l="Mable Total">'+aud(mabA)+'</td></tr>';
   });
